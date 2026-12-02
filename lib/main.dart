@@ -10,6 +10,7 @@ import 'task_storage.dart';
 import 'browser_notifications_stub.dart'
     if (dart.library.js_interop) 'browser_notifications_web.dart'
     as browser_notifications;
+import 'timer_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,6 +28,7 @@ class TaskScreen extends StatefulWidget {
 
 class _TaskScreenState extends State<TaskScreen>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  final ValueNotifier<int> timerUpdates = ValueNotifier<int>(0);
   late AnimationController pulseController;
   final TaskStorage storage = TaskStorage();
   final AndroidNotifications androidNotifications = AndroidNotifications();
@@ -205,6 +207,7 @@ class _TaskScreenState extends State<TaskScreen>
   void updateTimer(Task task) {
     if (!mounted || !task.isRunning) return;
     setState(() => task.updateRemaining(DateTime.now()));
+    timerUpdates.value++;
     if (task.isFinished) {
       task.timer?.cancel();
       unawaited(saveTasks());
@@ -331,6 +334,7 @@ class _TaskScreenState extends State<TaskScreen>
     minutesController.dispose();
     secondsController.dispose();
     pulseController.dispose();
+    timerUpdates.dispose();
     super.dispose();
   }
 
@@ -547,6 +551,17 @@ class _TaskScreenState extends State<TaskScreen>
                             )
                           : Colors.transparent,
                       child: ListTile(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => TimerScreen(
+                                task: task,
+                                timerUpdates: timerUpdates,
+                              ),
+                            ),
+                          );
+                        },
                         title: Text(task.title),
                         subtitle: Text(formatTime(task.remainingSeconds)),
                         trailing: Row(
