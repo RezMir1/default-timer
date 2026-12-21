@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 
+import 'settings_screen.dart';
+
 import 'dart:async';
 
 import 'android_notifications.dart';
@@ -342,10 +344,19 @@ class _TaskScreenState extends State<TaskScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Default Timer'),
-        backgroundColor: Colors.deepPurple,
+        title: const Text('DefaultTimer'),
+        backgroundColor: const Color.fromARGB(255, 167, 124, 241),
         foregroundColor: Colors.white,
         actions: [
+          IconButton(
+            icon: const Icon(Icons.settings),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const SettingsScreen()),
+              );
+            },
+          ),
           if (kIsWeb || androidNotifications.supported)
             IconButton(
               tooltip: 'Разрешить и проверить уведомления',
