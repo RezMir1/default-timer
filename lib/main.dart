@@ -9,13 +9,19 @@ import 'android_notifications.dart';
 import 'task.dart';
 import 'task_storage.dart';
 
+import 'package:firebase_core/firebase_core.dart';
+
+import 'firebase_options.dart';
 import 'browser_notifications_stub.dart'
     if (dart.library.js_interop) 'browser_notifications_web.dart'
     as browser_notifications;
 import 'timer_screen.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
   runApp(
     const MaterialApp(debugShowCheckedModeBanner: false, home: TaskScreen()),
   );
